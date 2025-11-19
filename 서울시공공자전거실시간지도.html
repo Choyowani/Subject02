@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>서울 따릉이 지도 (클러스터링 완성)</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: sans-serif;
+      }
+      #map {
+        width: 100%;
+        height: 100vh;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+
+    <script
+      type="text/javascript"
+      src="//dapi.kakao.com/v2/maps/sdk.js?appkey=bc775fe5da2e75ae9715a52beb01f82f&libraries=clusterer"
+    ></script>
+
+    <script>
+      var map = new kakao.maps.Map(document.getElementById("map"), {
+        center: new kakao.maps.LatLng(37.55, 126.99),
+        level: 10,
+      });
+
+      var markers = [];
+
+      const url1 =
+        "http://openapi.seoul.go.kr:8088/444663644d63686f33316963595170/json/bikeList/1/1000/";
+      const url2 =
+        "http://openapi.seoul.go.kr:8088/444663644d63686f33316963595170/json/bikeList/1001/2000/";
+      const url3 =
+        "http://openapi.seoul.go.kr:8088/444663644d63686f33316963595170/json/bikeList/2001/3000/";
+
+      [url1, url2, url3].forEach((url) => {
+        fetch(url)
+          .then((r) => r.json())
+          .then((data) => {
+            if (!data.rentBikeStatus?.row) return;
+
+            data.rentBikeStatus.row.forEach((item) => {
+              const lat = parseFloat(item.stationLatitude);
+              const lng = parseFloat(item.stationLongitude);
+              if (!lat || !lng) return;
+
+              var marker = new kakao.maps.Marker({
+                position: new kakao.maps.LatLng(lat, lng),
+              });
+
+              markers.push(marker);
+            });
+
+            if (url === url3) {
+              setTimeout(() => {
+                new kakao.maps.MarkerClusterer({
+                  map: map,
+                  markers: markers,
+                  gridSize: 100,
+                  averageCenter: true,
+                  minLevel: 2,
+                  minClusterSize: 2,
+                  styles: [
+                    {
+                      width: "56px",
+                      height: "56px",
+                      background: "rgba(255, 107, 0, 0.9)",
+                      color: "#fff",
+                      textAlign: "center",
+                      lineHeight: "56px",
+                      borderRadius: "50%",
+                      fontSize: "16px",
+                      fontWeight: "bold",
+                      border: "4px solid white",
+                      boxShadow: "0 0 10px rgba(0,0,0,0.3)",
+                    },
+                  ],
+                });
+              }, 1000);
+            }
+          });
+      });
+    </script>
+  </body>
+</html>
